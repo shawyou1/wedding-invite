@@ -68,8 +68,8 @@ if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-m
     const bounds = heroArt.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    artInner.style.setProperty('--px', `${x * 9}px`);
-    artInner.style.setProperty('--py', `${y * 9}px`);
+    artInner.style.setProperty('--px', `${x * 18}px`);
+    artInner.style.setProperty('--py', `${y * 18}px`);
   });
   heroArt.addEventListener('pointerleave', () => {
     artInner.style.setProperty('--px', '0px');
