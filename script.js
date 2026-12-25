@@ -26,7 +26,7 @@ function updateCountdown() {
     }
   });
 
-  countdownStatus.querySelector('.hi').textContent = remaining === 0 ? 'आज है हमारी शादी का दिन!' : 'शादी तक बचा हुआ समय';
+  countdownStatus.querySelector('.hi').textContent = remaining === 0 ? 'आज है हमारे जीवन का शुभदिन!' : 'इस मधुर दिन की प्रतीक्षा में';
   countdownStatus.querySelector('.en-line').textContent = remaining === 0 ? 'Today is the day!' : 'Time left until the wedding';
 }
 updateCountdown();
