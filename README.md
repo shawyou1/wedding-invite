@@ -8,6 +8,8 @@ Open `index.html` in a browser. To edit in VS Code, open the folder and use any 
 
 ## Customize before sharing
 
-Names, date/time, venue, address, schedule, and RSVP deadline are sample details in `index.html`. Update the countdown target near the top of `script.js` to match the wedding date and time. The RSVP currently displays a confirmation only in the browser; it does not transmit or store guest responses. Connect a form service or backend before collecting real RSVPs.
+Names, date/time, venue, address, and schedule are sample details in `index.html`. Update the countdown target near the top of `script.js` to match the wedding date and time.
 
-Motion includes a live countdown, scroll-reveal entrances, drifting floral artwork, card tilt, and RSVP confetti. System reduced-motion preferences are respected.
+The page is currently tailored for an Indian wedding in Motihari, Bihar. Replace the placeholder venue/address and sample 6:30 pm–7:30 pm schedule with the final wedding details before sharing.
+
+Motion includes a live countdown, scroll-reveal entrances, drifting floral artwork, and card tilt. System reduced-motion preferences are respected.

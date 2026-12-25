@@ -1,6 +1,6 @@
 'use strict';
 
-const weddingDate = new Date('2027-03-09T16:00:00-05:00');
+const weddingDate = new Date('2027-03-09T18:30:00+05:30');
 const countdownNumbers = [...document.querySelectorAll('.countdown-number')];
 const countdownStatus = document.querySelector('#countdown-status');
 const timeUnits = [
@@ -29,7 +29,6 @@ function updateCountdown() {
   countdownStatus.querySelector('.hi').textContent = remaining === 0 ? 'आज है हमारी शादी का दिन!' : 'शादी तक बचा हुआ समय';
   countdownStatus.querySelector('.en-line').textContent = remaining === 0 ? 'Today is the day!' : 'Time left until the wedding';
 }
-
 updateCountdown();
 window.setInterval(updateCountdown, 1000);
 
@@ -77,7 +76,6 @@ if (window.matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-m
     artInner.style.setProperty('--py', '0px');
   });
 }
-
 if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
   document.querySelectorAll('.detail-card').forEach((card) => {
     card.addEventListener('pointermove', (event) => {
@@ -88,65 +86,4 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   });
-}
-
-const rsvpForm = document.querySelector('#rsvp-form');
-const attendingSelect = document.querySelector('#attendance');
-const guestCount = document.querySelector('#guest-count-wrap');
-const guestSelect = document.querySelector('#guests');
-const attendanceTranslation = document.querySelector('#attendance-translation');
-const guestTranslation = document.querySelector('#guest-translation');
-const successPanel = document.querySelector('#success-message');
-const successCopy = document.querySelector('#success-copy');
-
-attendingSelect.addEventListener('change', () => {
-  const isAttending = attendingSelect.value === 'yes';
-  guestCount.hidden = !isAttending;
-  guestSelect.disabled = !isAttending;
-  attendanceTranslation.textContent = isAttending ? 'Joyfully accepts' : 'Regretfully declines';
-});
-
-guestSelect.addEventListener('change', () => {
-  guestTranslation.textContent = guestSelect.value === '1' ? 'Just me' : 'Two guests';
-});
-
-document.querySelector('#update-rsvp').addEventListener('click', () => {
-  successPanel.hidden = true;
-  rsvpForm.hidden = false;
-  rsvpForm.querySelector('button[type="submit"]').focus();
-});
-
-rsvpForm.addEventListener('submit', (event) => {
-  event.preventDefault();
-  const guestName = new FormData(rsvpForm).get('name').trim();
-  const isAttending = attendingSelect.value === 'yes';
-  successCopy.querySelector('#success-hi').textContent = isAttending
-    ? `धन्यवाद, ${guestName}! आपका जवाब मिल गया है। आपके साथ जश्न मनाने का इंतज़ार रहेगा।`
-    : `हमें बताने के लिए धन्यवाद, ${guestName}। आपकी कमी ज़रूर खलेगी।`;
-  successCopy.querySelector('#success-en').textContent = isAttending
-    ? `Thanks, ${guestName}! Your reply is noted. We can’t wait to celebrate with you.`
-    : `Thanks for letting us know, ${guestName}. You’ll be missed, and we’ll be thinking of you.`;
-  rsvpForm.hidden = true;
-  successPanel.hidden = false;
-  successPanel.querySelector('h3').focus();
-  if (isAttending && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) tossPetals();
-});
-
-function tossPetals() {
-  const colors = ['#bb7055', '#d7ae77', '#a4aa87', '#e7c2a8', '#526e58'];
-  for (let index = 0; index < 38; index += 1) {
-    const petal = document.createElement('span');
-    const angle = (Math.PI * 2 * index) / 38;
-    const distance = 90 + Math.random() * 210;
-    petal.className = 'confetti-petal';
-    petal.setAttribute('aria-hidden', 'true');
-    petal.style.setProperty('--x', `${Math.cos(angle) * distance}px`);
-    petal.style.setProperty('--y', `${Math.sin(angle) * distance - 70}px`);
-    petal.style.setProperty('--spin', `${Math.random() * 720 - 360}deg`);
-    petal.style.setProperty('--color', colors[index % colors.length]);
-    petal.style.left = `${window.innerWidth / 2}px`;
-    petal.style.top = `${window.scrollY + window.innerHeight / 2}px`;
-    document.body.append(petal);
-    window.setTimeout(() => petal.remove(), 1500);
-  }
-}
+}`n
