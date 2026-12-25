@@ -41,10 +41,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
 .scroll-progress { position: fixed; inset: 0 auto auto 0; z-index: 50; height: 3px; width: 0; background: var(--rust); box-shadow: 0 0 12px #bb705588; }
 .site-header { position: sticky; top: 0; z-index: 10; height: 78px; padding: 0 7.5%; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #293d3215; background: #f7f5efdb; backdrop-filter: blur(14px); }
+.site-header > .wordmark { position: absolute; left: 50%; z-index: 2; transform: translateX(-50%); }
 .wordmark { font: 26px var(--serif); letter-spacing: -2px; color: var(--forest); }
 .wordmark { white-space: nowrap; }
 .wordmark span { color: var(--rust); font-style: italic; }
-.main-nav { display: flex; align-items: center; gap: clamp(18px, 4vw, 48px); font-size: 1.1em; color: #536458; }
+.main-nav { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: clamp(18px, 4vw, 48px); font-size: 1.1em; color: #536458; }
 .main-nav a { position: relative; display: flex; flex-direction: column; align-items: center; padding: 9px 0; }
 .main-nav a::after { position: absolute; right: 0; bottom: 3px; left: 0; height: 1px; content: ''; background: var(--rust); transform: scaleX(0); transform-origin: right; transition: transform .35s var(--ease); }
 .main-nav a:hover::after { transform: scaleX(1); transform-origin: left; }
@@ -158,7 +159,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 @media (max-width: 680px) {
   html { scroll-padding-top: 145px; }
   .site-header { height: auto; min-height: 100px; padding: 8px 6%; display: grid; grid-template-areas: "brand" "nav"; grid-template-columns: 1fr; row-gap: 3px; }
-  .site-header > .wordmark { grid-area: brand; justify-self: start; font-size: 23px; }
+  .site-header > .wordmark { position: static; grid-area: brand; justify-self: center; transform: none; font-size: 23px; }
   .main-nav { grid-area: nav; width: 100%; justify-content: space-between; gap: 8px; font-size: 1em; }
   .main-nav a { min-width: 0; padding: 4px 0 7px; font-size: 1em; line-height: 1.3; text-align: center; }
   .main-nav .en-line { margin-top: 2px; font-size: 1em; }
