@@ -86,4 +86,4 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
     });
     card.addEventListener('pointerleave', () => { card.style.transform = ''; });
   });
-}`n
+}
