@@ -6,8 +6,8 @@
     <meta name="theme-color" content="#f7f5ef">
     <meta name="description" content="अनुभूति और शुभम के विवाह समारोह में मोतिहारी, बिहार में हमारे साथ शामिल हों। Join Anubhuti and Shubham for their wedding celebration in Motihari, Bihar.">
     <title>अनुभूति और शुभम | Anubhuti &amp; Shubham — 9 मार्च / March 9, 2027</title>
-    <link rel="stylesheet" href="styles.css">
-    <script src="script.js" defer></script>
+    <link rel="stylesheet" href="styles.css?v=2">
+    <script src="script.js?v=2" defer></script>
   </head>
   <body>
     <div class="scroll-progress" aria-hidden="true"></div>
@@ -140,15 +140,13 @@
     <footer class="site-footer">
       <a class="wordmark" href="#home" aria-label="अनुभूति और शुभम / Anubhuti and Shubham">अ <span>&amp;</span> श</a>
       <p><span class="hi" lang="hi">अपने प्रियजनों के लिए, प्रेम और स्नेह सहित।</span><span class="en-line" lang="en">Made with love, for our favorite people.</span></p>
-      <span class="footer-meta">
-        <span><span lang="hi">9 मार्च 2027 · मोतिहारी, बिहार</span><span class="en-line" lang="en">MARCH 9, 2027 · MOTIHARI, BIHAR</span></span>
-        <button class="admin-trigger" id="admin-trigger" type="button" aria-label="Admin gallery settings" title="Admin">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
-            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-          </svg>
-        </button>
-      </span>
+      <span><span lang="hi">9 मार्च 2027 · मोतिहारी, बिहार</span><span class="en-line" lang="en">MARCH 9, 2027 · MOTIHARI, BIHAR</span></span>
+      <button class="admin-trigger" id="admin-trigger" type="button" aria-label="Admin gallery settings" title="Admin">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+          <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+        </svg>
+      </button>
     </footer>
 
     <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-dialog-title">
@@ -185,6 +183,11 @@
             <button class="admin-btn admin-btn-secondary admin-btn-small" id="admin-show-all" type="button">Show all</button>
           </div>
           <div class="admin-photo-grid" id="admin-photo-grid"></div>
+          <nav class="admin-pagination" aria-label="Admin photo pages">
+            <button class="admin-btn admin-btn-secondary admin-btn-small" id="admin-page-prev" type="button" disabled>← Prev</button>
+            <span class="admin-page-status" id="admin-page-status" aria-live="polite"></span>
+            <button class="admin-btn admin-btn-secondary admin-btn-small" id="admin-page-next" type="button" disabled>Next →</button>
+          </nav>
           <p class="admin-status" id="admin-save-status" aria-live="polite"></p>
           <div class="admin-actions">
             <button class="admin-btn admin-btn-secondary" id="admin-cancel" type="button">Close</button>

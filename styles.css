@@ -158,11 +158,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .gallery-page-status { margin: 0; color: #68756a; text-align: center; font-size: .95em; line-height: 1.5; overflow-wrap: anywhere; }
 .gallery-page-status .en-line { margin-top: 2px; }
 
-.site-footer { min-height: 112px; padding: 24px 7.5%; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--cream); }
+.site-footer { position: relative; min-height: 112px; padding: 24px 7.5%; display: flex; align-items: center; justify-content: space-between; gap: 20px; background: var(--cream); }
 .site-footer p { margin: 0; color: #7d887d; font: italic 1.1em var(--serif); }
 .site-footer > span { color: #849084; font-size: 1.1em; letter-spacing: .12em; }
-.footer-meta { display: inline-flex; align-items: center; gap: 12px; }
-.admin-trigger { width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #849084; opacity: .35; cursor: pointer; transition: opacity .2s ease, background .2s ease, color .2s ease; }
+.admin-trigger { position: absolute; left: 12px; bottom: 12px; width: 28px; height: 28px; padding: 0; display: inline-grid; place-items: center; border: 0; border-radius: 50%; background: transparent; color: #849084; opacity: .35; cursor: pointer; transition: opacity .2s ease, background .2s ease, color .2s ease; }
 .admin-trigger:hover, .admin-trigger:focus-visible { opacity: 1; color: var(--forest); background: var(--sage); }
 
 .admin-dialog { width: min(860px, calc(100vw - 24px)); max-height: calc(100svh - 32px); padding: 0; border: 1px solid #293d3228; border-radius: 6px; background: var(--paper); color: var(--ink); box-shadow: 0 28px 90px #1f2e2540; }
@@ -191,6 +190,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .admin-photo-badge { position: absolute; top: 8px; right: 8px; padding: 3px 8px; border-radius: 999px; font-size: .72em; font-weight: 600; color: #fff; background: #294b3bd9; }
 .admin-photo-card[aria-pressed="true"] .admin-photo-badge { background: var(--rust); }
 .admin-photo-name { padding: 7px 8px; font-size: .78em; color: #4d5d52; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-page-status { color: #536458; font-size: .86em; text-align: center; }
 .admin-status { margin: 0; min-height: 1.2em; font-size: .9em; color: #536458; }
 .admin-status.is-error { color: #a3432b; }
 .admin-status.is-success { color: #294b3b; }

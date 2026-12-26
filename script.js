@@ -138,6 +138,30 @@ function applyHiddenFilterAndRender() {
   renderGalleryPage();
 }
 
+function attachDriveThumbnail(image, photoId, size) {
+  const encodedId = encodeURIComponent(photoId);
+  const candidates = [
+    `https://drive.google.com/thumbnail?id=${encodedId}&sz=w${size}`,
+    `https://lh3.googleusercontent.com/d/${encodedId}=w${size}`,
+    `https://drive.google.com/thumbnail?id=${encodedId}&sz=w600`,
+  ];
+  let attempt = 0;
+
+  image.referrerPolicy = 'no-referrer';
+  image.loading = 'lazy';
+  image.decoding = 'async';
+
+  image.addEventListener('error', () => {
+    attempt += 1;
+    if (attempt >= candidates.length) return;
+    window.setTimeout(() => {
+      image.src = candidates[attempt];
+    }, 350 * attempt);
+  });
+
+  image.src = candidates[0];
+}
+
 function renderGalleryPage() {
   const start = currentGalleryPage * photosPerPage;
   const photos = galleryPhotos.slice(start, start + photosPerPage);
@@ -155,10 +179,8 @@ function renderGalleryPage() {
     link.rel = 'noopener noreferrer';
     link.setAttribute('aria-label', `Open ${photo.name} in Google Drive`);
 
-    image.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(photo.id)}&sz=w1200`;
     image.alt = `Shared album photo ${photoNumber} (${photo.name})`;
-    image.loading = 'lazy';
-    image.decoding = 'async';
+    attachDriveThumbnail(image, photo.id, 1200);
 
     caption.className = 'gallery-caption';
     caption.textContent = photo.name;
@@ -308,10 +330,15 @@ const adminManager = document.querySelector('#admin-manager');
 const adminCounts = document.querySelector('#admin-counts');
 const adminShowAll = document.querySelector('#admin-show-all');
 const adminPhotoGrid = document.querySelector('#admin-photo-grid');
+const adminPagePrev = document.querySelector('#admin-page-prev');
+const adminPageNext = document.querySelector('#admin-page-next');
+const adminPageStatus = document.querySelector('#admin-page-status');
 const adminSaveStatus = document.querySelector('#admin-save-status');
 const adminCancel = document.querySelector('#admin-cancel');
 const adminSave = document.querySelector('#admin-save');
 
+const adminPhotosPerPage = 24;
+let adminCurrentPage = 0;
 let adminPassword = '';
 let draftHiddenIds = new Set();
 
@@ -333,17 +360,25 @@ function updateAdminCounts() {
 
 function renderAdminPhotoGrid() {
   const fragment = document.createDocumentFragment();
+  const pageCount = Math.max(1, Math.ceil(allGalleryPhotos.length / adminPhotosPerPage));
+  adminCurrentPage = Math.min(Math.max(0, adminCurrentPage), pageCount - 1);
 
   if (allGalleryPhotos.length === 0) {
     const emptyNote = document.createElement('p');
     emptyNote.className = 'admin-status';
     emptyNote.textContent = 'No Drive photos are loaded yet.';
     adminPhotoGrid.replaceChildren(emptyNote);
+    adminPagePrev.disabled = true;
+    adminPageNext.disabled = true;
+    adminPageStatus.textContent = 'Page 0 of 0';
     updateAdminCounts();
     return;
   }
 
-  allGalleryPhotos.forEach((photo) => {
+  const start = adminCurrentPage * adminPhotosPerPage;
+  const pagePhotos = allGalleryPhotos.slice(start, start + adminPhotosPerPage);
+
+  pagePhotos.forEach((photo) => {
     const isHidden = draftHiddenIds.has(photo.id);
     const card = document.createElement('button');
     const thumbWrap = document.createElement('span');
@@ -357,10 +392,8 @@ function renderAdminPhotoGrid() {
     card.setAttribute('aria-label', `${photo.name} — ${isHidden ? 'Hidden' : 'Visible'}. Click to toggle.`);
 
     thumbWrap.className = 'admin-photo-thumb';
-    img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(photo.id)}&sz=w400`;
     img.alt = photo.name;
-    img.loading = 'lazy';
-    img.decoding = 'async';
+    attachDriveThumbnail(img, photo.id, 400);
 
     badge.className = 'admin-photo-badge';
     badge.textContent = isHidden ? 'Hidden' : 'Visible';
@@ -388,6 +421,10 @@ function renderAdminPhotoGrid() {
   });
 
   adminPhotoGrid.replaceChildren(fragment);
+  adminPhotoGrid.scrollTop = 0;
+  adminPagePrev.disabled = adminCurrentPage === 0;
+  adminPageNext.disabled = adminCurrentPage >= pageCount - 1;
+  adminPageStatus.textContent = `Page ${adminCurrentPage + 1} of ${pageCount} · ${pagePhotos.length} photos`;
   updateAdminCounts();
 }
 
@@ -495,6 +532,19 @@ if (adminTrigger && adminDialog) {
     draftHiddenIds.clear();
     renderAdminPhotoGrid();
     setAdminMessage(adminSaveStatus, 'All photos marked visible. Click Save changes to apply.');
+  });
+
+  adminPagePrev.addEventListener('click', () => {
+    if (adminCurrentPage === 0) return;
+    adminCurrentPage -= 1;
+    renderAdminPhotoGrid();
+  });
+
+  adminPageNext.addEventListener('click', () => {
+    const pageCount = Math.ceil(allGalleryPhotos.length / adminPhotosPerPage);
+    if (adminCurrentPage >= pageCount - 1) return;
+    adminCurrentPage += 1;
+    renderAdminPhotoGrid();
   });
 
   adminSave.addEventListener('click', async () => {
