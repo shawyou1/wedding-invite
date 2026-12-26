@@ -22,3 +22,21 @@ To activate the gallery:
 2. Deploy it as a web app that executes as your account and is accessible to anyone. Authorize the requested Drive access when prompted; the script only reads the folder's image names and IDs.
 3. Verify the deployed web app URL is configured as `galleryApiUrl` near the bottom of `script.js`.
 4. Keep the Drive photos viewable by your guests. Uploading more images directly into the folder requires no code or redeployment; the gallery refreshes the list on each page load and paginates 10 at a time.
+
+## Admin: hide gallery photos (Netlify)
+
+This site includes a password-protected admin modal inside `index.html` backed by a Netlify Function (`netlify/functions/hidden-photos.mjs`) and Netlify Blobs.
+
+### Setup on Netlify
+
+1. Deploy this repository to Netlify (`netlify.toml` configures `publish = "."` and `functions = "netlify/functions"`, and Netlify installs `@netlify/blobs` from `package.json`).
+2. In **Site configuration → Environment variables**, add:
+   - `ADMIN_PASSWORD` — the password required to unlock the admin modal and save hidden photos.
+3. Trigger a redeploy after setting `ADMIN_PASSWORD`.
+
+### Using it
+
+- Click the subtle lock icon in the footer (or press `Ctrl+Shift+A` / `Cmd+Shift+A`).
+- Enter `ADMIN_PASSWORD` to unlock the photo manager.
+- Click any photo to toggle it between **Visible** and **Hidden**, then click **Save changes**.
+- Hidden photo IDs are filtered out before the guest gallery creates `<img>` elements, so hidden images are never requested or loaded for guests.

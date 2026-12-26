@@ -89,11 +89,14 @@ if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
 }
 
 const galleryApiUrl = 'https://script.google.com/macros/s/AKfycbxmORvYhRBUcbx6Rg10PBwL5gmwIlAx1bQHmMWUMrPZfKPSzSeouafvOhW8ngZexnZv/exec';
+const hiddenPhotosApiUrl = '/api/hidden-photos';
 const galleryGrid = document.querySelector('#gallery-grid');
 const galleryPrevious = document.querySelector('#gallery-previous');
 const galleryNext = document.querySelector('#gallery-next');
 const galleryStatus = document.querySelector('#gallery-page-status');
 const photosPerPage = 10;
+let allGalleryPhotos = [];
+let hiddenPhotoIds = new Set();
 let galleryPhotos = [];
 let galleryPageCount = 0;
 let currentGalleryPage = 0;
@@ -109,6 +112,30 @@ function showGalleryError(message) {
   galleryNext.disabled = true;
   setGalleryStatus('तस्वीरें लोड नहीं हो सकीं।', message);
   console.error(`Google Drive gallery: ${message}`);
+}
+
+function applyHiddenFilterAndRender() {
+  galleryPhotos = allGalleryPhotos.filter((photo) => !hiddenPhotoIds.has(photo.id));
+
+  if (allGalleryPhotos.length === 0) {
+    galleryGrid.replaceChildren();
+    galleryPrevious.disabled = true;
+    galleryNext.disabled = true;
+    setGalleryStatus('इस Drive फ़ोल्डर में कोई तस्वीर नहीं मिली।', 'No photos found in this Drive folder.');
+    return;
+  }
+
+  if (galleryPhotos.length === 0) {
+    galleryGrid.replaceChildren();
+    galleryPrevious.disabled = true;
+    galleryNext.disabled = true;
+    setGalleryStatus('अभी कोई तस्वीर दिखाने के लिए उपलब्ध नहीं है।', 'No photos are currently visible in the gallery.');
+    return;
+  }
+
+  galleryPageCount = Math.ceil(galleryPhotos.length / photosPerPage);
+  currentGalleryPage = Math.min(currentGalleryPage, Math.max(0, galleryPageCount - 1));
+  renderGalleryPage();
 }
 
 function renderGalleryPage() {
@@ -161,6 +188,22 @@ galleryNext.addEventListener('click', () => {
   renderGalleryPage();
 });
 
+async function fetchHiddenPhotoIds() {
+  try {
+    const response = await fetch(hiddenPhotosApiUrl, { cache: 'no-store' });
+    if (!response.ok) {
+      console.warn(`Hidden photos API returned ${response.status}; showing all photos.`);
+      return new Set();
+    }
+    const data = await response.json();
+    if (!data || !Array.isArray(data.hiddenIds)) return new Set();
+    return new Set(data.hiddenIds.filter((id) => typeof id === 'string' && id.length > 0));
+  } catch (error) {
+    console.warn('Could not load hidden photo IDs; showing all photos.', error);
+    return new Set();
+  }
+}
+
 function loadGalleryFromDrive() {
   if (!galleryApiUrl || galleryApiUrl.includes('PASTE_')) {
     setGalleryStatus(
@@ -177,6 +220,7 @@ function loadGalleryFromDrive() {
 
   setGalleryStatus('Drive से तस्वीरें लाई जा रही हैं…', 'Loading photos from Drive…');
 
+  const hiddenIdsPromise = fetchHiddenPhotoIds();
   const callbackName = `galleryCallback_${Date.now()}_${Math.random().toString(36).slice(2)}`;
   const requestUrl = new URL(galleryApiUrl);
   const requestScript = document.createElement('script');
@@ -196,7 +240,7 @@ function loadGalleryFromDrive() {
     showGalleryError(message);
   }
 
-  window[callbackName] = (response) => {
+  window[callbackName] = async (response) => {
     if (completed) return;
     completed = true;
     cleanUpRequest();
@@ -219,26 +263,20 @@ function loadGalleryFromDrive() {
     }
 
     const seenIds = new Set();
-    galleryPhotos = response.files.filter((photo) => {
+    allGalleryPhotos = response.files.filter((photo) => {
       if (seenIds.has(photo.id)) {
         return false;
       }
       seenIds.add(photo.id);
       return true;
     });
-    if (galleryPhotos.length !== response.files.length) {
+    if (allGalleryPhotos.length !== response.files.length) {
       console.warn('Google Drive gallery: duplicate photo IDs were ignored.');
     }
 
-    if (galleryPhotos.length === 0) {
-      galleryPrevious.disabled = true;
-      galleryNext.disabled = true;
-      setGalleryStatus('इस Drive फ़ोल्डर में कोई तस्वीर नहीं मिली।', 'No photos found in this Drive folder.');
-      return;
-    }
-
+    hiddenPhotoIds = await hiddenIdsPromise;
     currentGalleryPage = 0;
-    renderGalleryPage();
+    applyHiddenFilterAndRender();
   };
 
   requestUrl.searchParams.set('callback', callbackName);
@@ -256,3 +294,243 @@ function loadGalleryFromDrive() {
 }
 
 loadGalleryFromDrive();
+
+const adminTrigger = document.querySelector('#admin-trigger');
+const adminDialog = document.querySelector('#admin-dialog');
+const adminClose = document.querySelector('#admin-close');
+const adminSubtitle = document.querySelector('#admin-subtitle');
+const adminAuthForm = document.querySelector('#admin-auth-form');
+const adminPasswordInput = document.querySelector('#admin-password');
+const adminAuthStatus = document.querySelector('#admin-auth-status');
+const adminAuthCancel = document.querySelector('#admin-auth-cancel');
+const adminUnlockButton = document.querySelector('#admin-unlock-button');
+const adminManager = document.querySelector('#admin-manager');
+const adminCounts = document.querySelector('#admin-counts');
+const adminShowAll = document.querySelector('#admin-show-all');
+const adminPhotoGrid = document.querySelector('#admin-photo-grid');
+const adminSaveStatus = document.querySelector('#admin-save-status');
+const adminCancel = document.querySelector('#admin-cancel');
+const adminSave = document.querySelector('#admin-save');
+
+let adminPassword = '';
+let draftHiddenIds = new Set();
+
+function setAdminMessage(element, message, tone = '') {
+  element.textContent = message;
+  element.classList.remove('is-error', 'is-success');
+  if (tone) element.classList.add(tone);
+}
+
+function setAdminSubtitle(hindi, english) {
+  adminSubtitle.querySelector('.hi').textContent = hindi;
+  adminSubtitle.querySelector('.en-line').textContent = english;
+}
+
+function updateAdminCounts() {
+  const hiddenInDrive = allGalleryPhotos.filter((photo) => draftHiddenIds.has(photo.id)).length;
+  adminCounts.textContent = `${hiddenInDrive} hidden · ${allGalleryPhotos.length} total`;
+}
+
+function renderAdminPhotoGrid() {
+  const fragment = document.createDocumentFragment();
+
+  if (allGalleryPhotos.length === 0) {
+    const emptyNote = document.createElement('p');
+    emptyNote.className = 'admin-status';
+    emptyNote.textContent = 'No Drive photos are loaded yet.';
+    adminPhotoGrid.replaceChildren(emptyNote);
+    updateAdminCounts();
+    return;
+  }
+
+  allGalleryPhotos.forEach((photo) => {
+    const isHidden = draftHiddenIds.has(photo.id);
+    const card = document.createElement('button');
+    const thumbWrap = document.createElement('span');
+    const img = document.createElement('img');
+    const badge = document.createElement('span');
+    const name = document.createElement('span');
+
+    card.type = 'button';
+    card.className = 'admin-photo-card';
+    card.setAttribute('aria-pressed', String(isHidden));
+    card.setAttribute('aria-label', `${photo.name} — ${isHidden ? 'Hidden' : 'Visible'}. Click to toggle.`);
+
+    thumbWrap.className = 'admin-photo-thumb';
+    img.src = `https://drive.google.com/thumbnail?id=${encodeURIComponent(photo.id)}&sz=w400`;
+    img.alt = photo.name;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+
+    badge.className = 'admin-photo-badge';
+    badge.textContent = isHidden ? 'Hidden' : 'Visible';
+
+    name.className = 'admin-photo-name';
+    name.textContent = photo.name;
+
+    card.addEventListener('click', () => {
+      const nextHidden = !draftHiddenIds.has(photo.id);
+      if (nextHidden) {
+        draftHiddenIds.add(photo.id);
+      } else {
+        draftHiddenIds.delete(photo.id);
+      }
+      card.setAttribute('aria-pressed', String(nextHidden));
+      card.setAttribute('aria-label', `${photo.name} — ${nextHidden ? 'Hidden' : 'Visible'}. Click to toggle.`);
+      badge.textContent = nextHidden ? 'Hidden' : 'Visible';
+      setAdminMessage(adminSaveStatus, '');
+      updateAdminCounts();
+    });
+
+    thumbWrap.append(img, badge);
+    card.append(thumbWrap, name);
+    fragment.append(card);
+  });
+
+  adminPhotoGrid.replaceChildren(fragment);
+  updateAdminCounts();
+}
+
+function showAdminAuthView() {
+  adminAuthForm.hidden = false;
+  adminManager.hidden = true;
+  setAdminSubtitle(
+    'तस्वीरें छुपाने या दिखाने के लिए पासवर्ड दर्ज करें।',
+    'Enter the admin password to hide or show photos.',
+  );
+  setAdminMessage(adminAuthStatus, '');
+  adminPasswordInput.value = '';
+  window.setTimeout(() => adminPasswordInput.focus(), 0);
+}
+
+function showAdminManagerView() {
+  draftHiddenIds = new Set(hiddenPhotoIds);
+  adminAuthForm.hidden = true;
+  adminManager.hidden = false;
+  setAdminSubtitle(
+    'छुपाने के लिए तस्वीरों पर क्लिक करें, फिर Save changes दबाएँ।',
+    'Click photos to toggle visibility, then click Save changes.',
+  );
+  setAdminMessage(adminSaveStatus, '');
+  renderAdminPhotoGrid();
+}
+
+function openAdminDialog() {
+  if (!adminDialog) return;
+  if (adminPassword) {
+    showAdminManagerView();
+  } else {
+    showAdminAuthView();
+  }
+  if (!adminDialog.open) {
+    adminDialog.showModal();
+  }
+}
+
+function closeAdminDialog() {
+  if (adminDialog && adminDialog.open) {
+    adminDialog.close();
+  }
+}
+
+if (adminTrigger && adminDialog) {
+  adminTrigger.addEventListener('click', openAdminDialog);
+  adminClose.addEventListener('click', closeAdminDialog);
+  adminAuthCancel.addEventListener('click', closeAdminDialog);
+  adminCancel.addEventListener('click', closeAdminDialog);
+
+  adminDialog.addEventListener('click', (event) => {
+    if (event.target === adminDialog) closeAdminDialog();
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      openAdminDialog();
+    }
+  });
+
+  adminAuthForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const candidate = adminPasswordInput.value;
+    if (!candidate) return;
+
+    adminUnlockButton.disabled = true;
+    setAdminMessage(adminAuthStatus, 'Checking password…');
+
+    try {
+      const response = await fetch(hiddenPhotosApiUrl, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-password': candidate,
+        },
+        body: JSON.stringify({ verifyOnly: true }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setAdminMessage(adminAuthStatus, data.error || 'Could not verify admin password.', 'is-error');
+        return;
+      }
+
+      adminPassword = candidate;
+      if (Array.isArray(data.hiddenIds)) {
+        hiddenPhotoIds = new Set(data.hiddenIds);
+        applyHiddenFilterAndRender();
+      }
+      showAdminManagerView();
+    } catch {
+      setAdminMessage(
+        adminAuthStatus,
+        'Admin API is unavailable. Deploy to Netlify or run with netlify dev.',
+        'is-error',
+      );
+    } finally {
+      adminUnlockButton.disabled = false;
+    }
+  });
+
+  adminShowAll.addEventListener('click', () => {
+    draftHiddenIds.clear();
+    renderAdminPhotoGrid();
+    setAdminMessage(adminSaveStatus, 'All photos marked visible. Click Save changes to apply.');
+  });
+
+  adminSave.addEventListener('click', async () => {
+    adminSave.disabled = true;
+    setAdminMessage(adminSaveStatus, 'Saving…');
+
+    try {
+      const response = await fetch(hiddenPhotosApiUrl, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'x-admin-password': adminPassword,
+        },
+        body: JSON.stringify({ hiddenIds: [...draftHiddenIds] }),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401) {
+        adminPassword = '';
+        showAdminAuthView();
+        setAdminMessage(adminAuthStatus, 'Session password is no longer valid. Please unlock again.', 'is-error');
+        return;
+      }
+
+      if (!response.ok) {
+        setAdminMessage(adminSaveStatus, data.error || 'Could not save changes.', 'is-error');
+        return;
+      }
+
+      hiddenPhotoIds = new Set(Array.isArray(data.hiddenIds) ? data.hiddenIds : draftHiddenIds);
+      applyHiddenFilterAndRender();
+      setAdminMessage(adminSaveStatus, 'Saved! Hidden photos will not load for guests.', 'is-success');
+    } catch {
+      setAdminMessage(adminSaveStatus, 'Could not reach the admin API. Please try again.', 'is-error');
+    } finally {
+      adminSave.disabled = false;
+    }
+  });
+}

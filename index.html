@@ -140,7 +140,58 @@
     <footer class="site-footer">
       <a class="wordmark" href="#home" aria-label="अनुभूति और शुभम / Anubhuti and Shubham">अ <span>&amp;</span> श</a>
       <p><span class="hi" lang="hi">अपने प्रियजनों के लिए, प्रेम और स्नेह सहित।</span><span class="en-line" lang="en">Made with love, for our favorite people.</span></p>
-      <span><span lang="hi">9 मार्च 2027 · मोतिहारी, बिहार</span><span class="en-line" lang="en">MARCH 9, 2027 · MOTIHARI, BIHAR</span></span>
+      <span class="footer-meta">
+        <span><span lang="hi">9 मार्च 2027 · मोतिहारी, बिहार</span><span class="en-line" lang="en">MARCH 9, 2027 · MOTIHARI, BIHAR</span></span>
+        <button class="admin-trigger" id="admin-trigger" type="button" aria-label="Admin gallery settings" title="Admin">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+          </svg>
+        </button>
+      </span>
     </footer>
+
+    <dialog class="admin-dialog" id="admin-dialog" aria-labelledby="admin-dialog-title">
+      <div class="admin-panel">
+        <header class="admin-header">
+          <div>
+            <h2 id="admin-dialog-title">
+              <span class="hi" lang="hi">गैलरी प्रबंधन</span>
+              <span class="en-line" lang="en">Gallery admin</span>
+            </h2>
+            <p class="admin-subtitle" id="admin-subtitle">
+              <span class="hi" lang="hi">तस्वीरें छुपाने या दिखाने के लिए पासवर्ड दर्ज करें।</span>
+              <span class="en-line" lang="en">Enter the admin password to hide or show photos.</span>
+            </p>
+          </div>
+          <button class="admin-close" id="admin-close" type="button" aria-label="Close admin panel">×</button>
+        </header>
+
+        <form class="admin-auth" id="admin-auth-form">
+          <label class="admin-field" for="admin-password">
+            <span><span lang="hi">पासवर्ड</span> · <span lang="en">Password</span></span>
+            <input id="admin-password" name="password" type="password" autocomplete="current-password" required>
+          </label>
+          <p class="admin-status" id="admin-auth-status" role="alert" aria-live="polite"></p>
+          <div class="admin-actions">
+            <button class="admin-btn admin-btn-secondary" id="admin-auth-cancel" type="button">Cancel</button>
+            <button class="admin-btn admin-btn-primary" id="admin-unlock-button" type="submit">Unlock</button>
+          </div>
+        </form>
+
+        <div class="admin-manager" id="admin-manager" hidden>
+          <div class="admin-toolbar">
+            <p class="admin-counts" id="admin-counts" aria-live="polite"></p>
+            <button class="admin-btn admin-btn-secondary admin-btn-small" id="admin-show-all" type="button">Show all</button>
+          </div>
+          <div class="admin-photo-grid" id="admin-photo-grid"></div>
+          <p class="admin-status" id="admin-save-status" aria-live="polite"></p>
+          <div class="admin-actions">
+            <button class="admin-btn admin-btn-secondary" id="admin-cancel" type="button">Close</button>
+            <button class="admin-btn admin-btn-primary" id="admin-save" type="button">Save changes</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
   </body>
 </html>
