@@ -94,6 +94,7 @@ const galleryGrid = document.querySelector('#gallery-grid');
 const galleryPrevious = document.querySelector('#gallery-previous');
 const galleryNext = document.querySelector('#gallery-next');
 const galleryStatus = document.querySelector('#gallery-page-status');
+const galleryEnabled = Boolean(galleryGrid && galleryPrevious && galleryNext && galleryStatus);
 const photosPerPage = 10;
 let allGalleryPhotos = [];
 let hiddenPhotoIds = new Set();
@@ -199,16 +200,18 @@ function renderGalleryPage() {
   );
 }
 
-galleryPrevious.addEventListener('click', () => {
-  if (currentGalleryPage === 0) return;
-  currentGalleryPage -= 1;
-  renderGalleryPage();
-});
-galleryNext.addEventListener('click', () => {
-  if (currentGalleryPage >= galleryPageCount - 1) return;
-  currentGalleryPage += 1;
-  renderGalleryPage();
-});
+if (galleryEnabled) {
+  galleryPrevious.addEventListener('click', () => {
+    if (currentGalleryPage === 0) return;
+    currentGalleryPage -= 1;
+    renderGalleryPage();
+  });
+  galleryNext.addEventListener('click', () => {
+    if (currentGalleryPage >= galleryPageCount - 1) return;
+    currentGalleryPage += 1;
+    renderGalleryPage();
+  });
+}
 
 async function fetchHiddenPhotoIds() {
   try {
@@ -315,7 +318,9 @@ function loadGalleryFromDrive() {
   document.head.append(requestScript);
 }
 
-loadGalleryFromDrive();
+if (galleryEnabled) {
+  loadGalleryFromDrive();
+}
 
 const adminTrigger = document.querySelector('#admin-trigger');
 const adminDialog = document.querySelector('#admin-dialog');
