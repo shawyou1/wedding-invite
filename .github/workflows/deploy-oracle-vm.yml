@@ -1,0 +1,72 @@
+name: Deploy Oracle Cloud VM
+
+on:
+  push:
+    branches:
+      - oracle-cloud-vm
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Syntax & file checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Verify JavaScript syntax
+        run: |
+          node --check server.mjs
+          node --check script.js
+
+      - name: Verify required files exist
+        run: |
+          for file in index.html styles.css script.js server.mjs; do
+            test -f "$file" || { echo "Missing required file: $file"; exit 1; }
+          done
+
+  deploy:
+    name: Deploy to Oracle Cloud VM
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_SSH_KEY: ${{ secrets.VM_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$VM_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          ssh-keyscan -H "$VM_HOST" >> ~/.ssh/known_hosts
+
+      - name: Upload app files to VM
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          scp -i ~/.ssh/id_deploy \
+            index.html styles.css script.js server.mjs \
+            "${VM_USER}@${VM_HOST}:/opt/wedding-invite/"
+
+      - name: Restart service and verify health
+        env:
+          VM_HOST: ${{ secrets.VM_HOST }}
+          VM_USER: ${{ secrets.VM_USER }}
+        run: |
+          ssh -i ~/.ssh/id_deploy "${VM_USER}@${VM_HOST}" '
+            sudo systemctl restart wedding-invite
+            sleep 2
+            sudo systemctl is-active --quiet wedding-invite
+            curl -fsS http://127.0.0.1/healthz
+            echo ""
+          '
