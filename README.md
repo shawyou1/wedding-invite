@@ -23,20 +23,64 @@ To activate the gallery:
 3. Verify the deployed web app URL is configured as `galleryApiUrl` near the bottom of `script.js`.
 4. Keep the Drive photos viewable by your guests. Uploading more images directly into the folder requires no code or redeployment; the gallery refreshes the list on each page load and paginates 10 at a time.
 
-## Admin: hide gallery photos (Netlify)
+## Admin: hide gallery photos (Oracle Cloud VM)
 
-This site includes a password-protected admin modal inside `index.html` backed by a Netlify Function (`netlify/functions/hidden-photos.mjs`) and Netlify Blobs.
+This branch (`oracle-cloud-vm`) is configured for hosting on an Oracle Cloud Linux VM (`opc@129.225.92.218`) with zero npm dependencies.
 
-### Setup on Netlify
+- `server.mjs` serves `index.html`, `styles.css`, and `script.js`, and exposes `/api/hidden-photos` backed by a local JSON file (`./data/hidden-photo-ids.json`).
+- `deploy/wedding-invite.service` keeps the server running with `systemd`.
+- `deploy/Caddyfile` proxies port `80` (or HTTPS with a domain) to `127.0.0.1:3000`.
 
-1. Deploy this repository to Netlify (`netlify.toml` configures `publish = "."` and `functions = "netlify/functions"`, and Netlify installs `@netlify/blobs` from `package.json`).
-2. In **Site configuration → Environment variables**, add:
-   - `ADMIN_PASSWORD` — the password required to unlock the admin modal and save hidden photos.
-3. Trigger a redeploy after setting `ADMIN_PASSWORD`.
+### Deploy on `opc@129.225.92.218`
 
-### Using it
+1. **Install Node.js (v18+) and Caddy on the VM:**
+   ```bash
+   sudo dnf install -y nodejs git
+   sudo dnf copr enable -y @caddy/caddy
+   sudo dnf install -y caddy
+   ```
 
-- Click the subtle lock icon in the footer (or press `Ctrl+Shift+A` / `Cmd+Shift+A`).
-- Enter `ADMIN_PASSWORD` to unlock the photo manager.
-- Click any photo to toggle it between **Visible** and **Hidden**, then click **Save changes**.
-- Hidden photo IDs are filtered out before the guest gallery creates `<img>` elements, so hidden images are never requested or loaded for guests.
+2. **Copy or clone this branch to `/opt/wedding-invite`:**
+   ```bash
+   sudo mkdir -p /opt/wedding-invite
+   sudo chown opc:opc /opt/wedding-invite
+   git clone -b oracle-cloud-vm https://github.com/shawyou1/wedding-invite.git /opt/wedding-invite
+   cd /opt/wedding-invite
+   cp .env.example .env
+   nano .env   # set a strong ADMIN_PASSWORD
+   ```
+
+3. **Enable and start the app service:**
+   ```bash
+   sudo cp deploy/wedding-invite.service /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl enable --now wedding-invite
+   ```
+
+4. **Configure Caddy as reverse proxy:**
+   ```bash
+   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+   sudo systemctl enable --now caddy
+   ```
+
+5. **Open HTTP/HTTPS ports on the VM firewall:**
+   ```bash
+   sudo firewall-cmd --permanent --add-service=http
+   sudo firewall-cmd --permanent --add-service=https
+   sudo firewall-cmd --reload
+   ```
+   Also allow inbound TCP port `80` (and `443` if using a domain) in your **Oracle Cloud VCN → Security Lists → Ingress Rules**.
+
+### Using the admin panel
+
+- Open `http://129.225.92.218` (or your domain).
+- Click the subtle lock icon in the bottom-left corner of the footer (or press `Ctrl+Shift+A` / `Cmd+Shift+A`).
+- Enter `ADMIN_PASSWORD` to unlock, toggle photos between **Visible** and **Hidden**, and click **Save changes**.
+- Hidden photo IDs are stored in `/opt/wedding-invite/data/hidden-photo-ids.json` and filtered out before the guest gallery creates `<img>` elements.
+
+### Local test
+
+```powershell
+node server.mjs
+```
+Then open `http://127.0.0.1:3000`.

@@ -1,0 +1,11 @@
+# Option 1: Plain HTTP on IP (http://129.225.92.218)
+:80 {
+	encode gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+# Option 2: If you point a domain name to 129.225.92.218, replace :80 above with:
+# your-domain.example {
+# 	encode gzip
+# 	reverse_proxy 127.0.0.1:3000
+# }
