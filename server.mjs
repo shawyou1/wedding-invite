@@ -27,7 +27,7 @@ const MIME_TYPES = {
   '.webmanifest': 'application/manifest+json; charset=utf-8',
 };
 
-const PUBLIC_FILES = new Set(['index.html', 'styles.css', 'script.js']);
+const PUBLIC_FILES = new Set(['index.html', 'styles.css', 'script.js', 'og-preview.jpg']);
 
 function loadEnvFile(filePath) {
   if (!existsSync(filePath)) return;
